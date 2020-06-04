@@ -15,9 +15,4 @@ def suite():
     suite = test_suite()
     suite.addTests(unittest.TestLoader().loadTestsFromTestCase(
             WebShopWoocommerceTestCase))
-    suite.addTests(doctest.DocFileSuite(
-            'scenario_web_shop_woocommerce.rst',
-            tearDown=doctest_teardown, encoding='utf-8',
-            checker=doctest_checker,
-            optionflags=doctest.REPORT_ONLY_FIRST_FAILURE))
     return suite
