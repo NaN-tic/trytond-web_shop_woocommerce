@@ -9,10 +9,15 @@ this repository contains the full copyright notices and license terms. -->
             <field name="name">shop_form</field>
         </record>
 
-        <record model="ir.cron" id="cron_update">
+        <record model="ir.cron" id="cron_update_products">
             <field name="method">web.shop|woocommerce_update_products</field>
             <field name="interval_number" eval="1"/>
             <field name="interval_type">days</field>
+        </record>
+        <record model="ir.cron" id="cron_download_orders">
+            <field name="method">web.shop|woocommerce_download_orders</field>
+            <field name="interval_number" eval="15"/>
+            <field name="interval_type">minutes</field>
         </record>
     </data>
 </tryton>

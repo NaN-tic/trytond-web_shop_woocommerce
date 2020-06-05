@@ -3,6 +3,7 @@
 from trytond.pool import Pool
 
 from . import ir
+from . import party
 from . import product
 from . import web
 
@@ -14,6 +15,8 @@ def register():
         ir.Cron,
         web.ShopWooCommerceId,
         web.Shop,
+        party.Party,
+        party.Address,
         product.Category,
         product.Product,
         module='web_shop_woocommerce', type_='model')

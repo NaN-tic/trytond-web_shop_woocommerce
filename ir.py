@@ -12,4 +12,6 @@ class Cron(metaclass=PoolMeta):
         cls.method.selection.extend([
                 ('web.shop|woocommerce_update_products',
                     "Update WooCommerce Products"),
+                ('web.shop|woocommerce_download_orders',
+                    "Download WooCommerce Orders"),
                 ])
