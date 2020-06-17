@@ -32,11 +32,16 @@ class Product(ShopWooCommerceIdMixin, metaclass=PoolMeta):
         if len(lines) > 1:
             short_description = lines[0]
             description = '\n'.join(lines[1:])
+
+        list_price = self.list_price
+        sale_price = self.get_sale_price([self], 0)[self.id]
+        if sale_price > list_price:
+            list_price = sale_price
         values = {
             'name': self.name,
             'type': 'simple',
-            'regular_price': str(self.list_price),
-            'sale_price': str(self.list_price),
+            'regular_price': str(list_price),
+            'sale_price': str(sale_price),
             'description': description,
             'short_description': short_description,
             'status': 'publish',

@@ -74,6 +74,7 @@ class ShopWooCommerceIdMixin:
         WooCommerceId = pool.get('web.shop.woocommerce_id')
 
         shop = Transaction().context.get('woocommerce_shop', -1)
+        print(shop)
         if shop < 0:
             return
         for sub_record in grouped_slice(records):
@@ -126,6 +127,7 @@ class Shop(metaclass=PoolMeta):
             'invisible': Eval('type') != 'woocommerce',
             },
         depends=['type'])
+    price_list = fields.Many2One('product.price_list', "Price List")
 
     @classmethod
     def __setup__(cls):
@@ -139,6 +141,14 @@ class Shop(metaclass=PoolMeta):
                     'invisible': Eval('type') != 'woocommerce',
                     }),
             ]
+
+    def get_context(self):
+        context = super().get_context()
+        if self.type == 'woocommerce':
+            context['woocommerce_shop'] = self.id
+        if self.price_list:
+            context['price_list'] = self.price_list.id
+        return context
 
     @property
     def to_sync(self):
@@ -242,7 +252,7 @@ class Shop(metaclass=PoolMeta):
                 wcapi.post(
                     '%s/batch' % endpoint, {
                         'create': [
-                            r.get_woocommerce_entity() for r in records
+                            r.get_woocommerce_entity(self) for r in records
                             ],
                         }))
             print(response)
@@ -281,7 +291,7 @@ class Shop(metaclass=PoolMeta):
                     ])
         cls.lock(shops)
         for shop in shops:
-            with Transaction().set_context(woocommerce_shop=shop.id):
+            with Transaction().set_context(**shop.get_context()):
                 logger.info("Syncronizing categories for shop", shop.rec_name)
                 shop.woocommerce_sync_records(
                     Category,
@@ -386,7 +396,7 @@ class Shop(metaclass=PoolMeta):
         cls.lock(shops)
         sales = []
         for shop in shops:
-            with Transaction().set_context(woocommerce_shop=shop.id):
+            with Transaction().set_context(**shop.get_context()):
                 wcapi = shop.get_woocommerce_api()
                 page = 1
                 orders = shop.woocommerce_response(
