@@ -200,6 +200,9 @@ class Shop(metaclass=PoolMeta):
                 else:
                     to_update[woo_id] = entity
             Model.save(records)
+            if latter and len(records) == len(latter):
+                raise Exception('Missing parent records: %s',
+                    [x.rec_name for x in latter])
             records = latter
             latter = []
 
