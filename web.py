@@ -1,6 +1,7 @@
 # The COPYRIGHT file at the top level of this repository contains the full
 # copyright notices and license terms.
 from decimal import Decimal
+import logging
 
 from woocommerce import API
 
@@ -12,6 +13,8 @@ from trytond.pool import PoolMeta, Pool
 from trytond.tools import grouped_slice
 from trytond.transaction import Transaction
 from trytond.modules.product import round_price
+
+logger = logging.getLogger(__name__)
 
 
 class ShopWooCommerceId(ModelSQL):
@@ -279,10 +282,12 @@ class Shop(metaclass=PoolMeta):
         cls.lock(shops)
         for shop in shops:
             with Transaction().set_context(woocommerce_shop=shop.id):
+                logger.info("Syncronizing categories for shop", shop.rec_name)
                 shop.woocommerce_sync_records(
                     Category,
                     shop.get_categories(),
                     'products/categories')
+                logger.info("Syncronizing products for shop", shop.rec_name)
                 products, _, _ = shop.get_products()
                 shop.woocommerce_sync_records(
                     Product,
@@ -292,6 +297,7 @@ class Shop(metaclass=PoolMeta):
                 # TODO: Manage removed
                 shop.products_removed = []
                 shop.categories_removed = []
+                logger.info("Finised syncronization for shop", shop.rec_name)
 
         cls.save(shops)
 
