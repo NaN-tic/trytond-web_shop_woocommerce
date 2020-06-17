@@ -27,7 +27,7 @@ class Product(ShopWooCommerceIdMixin, metaclass=PoolMeta):
     __name__ = 'product.product'
 
     def get_woocommerce_entity(self):
-        short_description = description = self.description
+        short_description = description = (self.description or '')
         lines = description.splitlines()
         if len(lines) > 1:
             short_description = lines[0]
