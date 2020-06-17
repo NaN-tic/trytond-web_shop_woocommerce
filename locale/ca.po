@@ -1,0 +1,59 @@
+#
+msgid ""
+msgstr "Content-Type: text/plain; charset=utf-8\n"
+
+msgctxt "field:web.shop,price_list:"
+msgid "Price List"
+msgstr "Tarifa"
+
+msgctxt "field:web.shop,woocommerce_consumer_key:"
+msgid "WooCommerce Consumer Key"
+msgstr "Clau consumidor WooCommerce"
+
+msgctxt "field:web.shop,woocommerce_consumer_secret:"
+msgid "WooCommerce Consumer Secret"
+msgstr "Secret consumidor WooCommerce "
+
+msgctxt "field:web.shop,woocommerce_url:"
+msgid "WooCommerce URL"
+msgstr "URL WooCommerce"
+
+msgctxt "field:web.shop.woocommerce_id,record:"
+msgid "Record"
+msgstr "Registre"
+
+msgctxt "field:web.shop.woocommerce_id,shop:"
+msgid "Web Shop"
+msgstr "Tenda Web"
+
+msgctxt "field:web.shop.woocommerce_id,woocommerce_id:"
+msgid "WooCommerce ID"
+msgstr "ID WooCommerce"
+
+msgctxt "model:ir.message,text:msg_id_record_unique"
+msgid "The WooCommerce ID must be unique for each record and shop."
+msgstr "El ID de WooCommerce ha de ser únic per cada registre i tenda."
+
+msgctxt "model:ir.message,text:msg_woocommerce_id"
+msgid "WooCoomerce ID"
+msgstr "ID WooCommerce"
+
+msgctxt "model:web.shop.woocommerce_id,name:"
+msgid "Web Shop WooCommerce ID"
+msgstr "Tenda Web WooCommerce ID"
+
+msgctxt "selection:ir.cron,method:"
+msgid "Download WooCommerce Orders"
+msgstr "Baixa comandes WooCommerce"
+
+msgctxt "selection:ir.cron,method:"
+msgid "Update WooCommerce Products"
+msgstr "Actualitza productes WooCoommerce"
+
+msgctxt "selection:web.shop,type:"
+msgid "WooCommerce"
+msgstr "WooCommerce"
+
+msgctxt "view:web.shop:"
+msgid "WooCommerce"
+msgstr "WooCommerce"
