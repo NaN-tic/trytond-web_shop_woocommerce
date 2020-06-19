@@ -74,7 +74,6 @@ class ShopWooCommerceIdMixin:
         WooCommerceId = pool.get('web.shop.woocommerce_id')
 
         shop = Transaction().context.get('woocommerce_shop', -1)
-        print(shop)
         if shop < 0:
             return
         for sub_record in grouped_slice(records):
@@ -255,7 +254,6 @@ class Shop(metaclass=PoolMeta):
                             r.get_woocommerce_entity(self) for r in records
                             ],
                         }))
-            print(response)
             for value, record in zip(response, records):
                 record.woocommerce_id = value['id']
             Model.save(records)
