@@ -255,53 +255,6 @@ class Shop(metaclass=PoolMeta):
                 self.woocommerce_response(
                     wcapi.post('%s/%d' % (endpoint, woo_id), to_update))
 
-    def woocommerce_sync_records_batch(self, Model, records, endpoint):
-        wcapi = self.get_woocommerce_api()
-        to_update = {}
-        to_create = []
-        latter = []
-
-        while records:
-            for record in records:
-                entity = record.get_woocommerce_entity()
-                if entity is None:
-                    latter.append(record)
-                    continue
-                woo_id = record.woocommerce_id
-                if not woo_id:
-                    to_create.append(record)
-                else:
-                    to_update[woo_id] = entity
-            response = self.woocommerce_response(
-                wcapi.post(
-                    '%s/batch' % endpoint, {
-                        'create': [
-                            r.get_woocommerce_entity(self) for r in records
-                            ],
-                        }))
-            for value, record in zip(response, records):
-                record.woocommerce_id = value['id']
-            Model.save(records)
-            records = latter
-            latter = []
-
-        update_values = []
-        for woo_id, values in to_update.items():
-            woo_values = self.woocommerce_response(
-                wcapi.get('%s/%s' % (endpoint, woo_id)))
-            to_update = {}
-            for key, value in values.items():
-                if woo_values.get(key, '') != values.get(key):
-                    to_update[key] = value
-            if to_update:
-                to_update['id'] = woo_id
-                update_values.append(to_update)
-        if update_values:
-            self.woocommerce_response(
-                wcapi.post('%s/batch' % (endpoint), {
-                        'update': update_values,
-                        }))
-
     @classmethod
     def woocommerce_update_products(cls, shops=None):
         pool = Pool()
