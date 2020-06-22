@@ -12,7 +12,7 @@ class Category(ShopWooCommerceIdMixin, metaclass=PoolMeta):
     def get_woocommerce_entity(self):
         values = {
             'name': self.name,
-            'slug': slugify(self.name),
+            'slug': slugify(self.name).lower(),
             'parent': 0,
             }
         if self.parent:
@@ -47,7 +47,7 @@ class Product(ShopWooCommerceIdMixin, metaclass=PoolMeta):
             'status': 'publish',
         }
         if self.type != 'service':
-            values['manage_stock'] = 'true'
+            values['manage_stock'] = True
             values['stock_quantity'] = self.forecast_quantity
         if self.code:
             values['sku'] = self.code
