@@ -193,26 +193,53 @@ class Shop(metaclass=PoolMeta):
             return records[0].record
         return None
 
+    def woocommerce_compare_values(self, Model, woo_values, values):
+        to_update = {}
+        for key, value in values.items():
+            # Do not compare empty categories
+            if value == []:
+                continue
+            woo_value = woo_values.get(key)
+            if (isinstance(woo_value, list)
+                    and woo_value
+                    and isinstance(woo_value[0], dict)
+                    and isinstance(value[0], dict)
+                    and 'id' in woo_value[0]):
+                if 'id' in value[0]:
+                    # Use only ids to relation fields
+                    woo_value = [{'id': w['id']} for w in woo_value]
+                else:
+                    # Only compare keys set on Tryton
+                    tryton_keys = value[0].keys()
+                    woo_value = [dict((k, v)
+                            for k, v in x.items()
+                            if k in tryton_keys
+                            ) for x in woo_value]
+            if woo_value != value:
+                to_update[key] = value
+        return to_update
+
     def woocommerce_sync_records(self, Model, records, endpoint):
         wcapi = self.get_woocommerce_api()
         to_update = {}
         latter = []
 
         while records:
-            for record in records:
-                entity = record.get_woocommerce_entity()
-                if entity is None:
-                    latter.append(record)
-                    continue
-                woo_id = record.woocommerce_id
-                if not woo_id:
-                    response = self.woocommerce_response(
-                        wcapi.post(endpoint, entity))
-                    record.woocommerce_id = response['id']
-                else:
-                    to_update[woo_id] = entity
-            Model.save(records)
-            Transaction().commit()
+            with Transaction().new_transaction() as t:
+                for record in records:
+                    entity = record.get_woocommerce_entity()
+                    if entity is None:
+                        latter.append(record)
+                        continue
+                    woo_id = record.woocommerce_id
+                    if not woo_id:
+                        response = self.woocommerce_response(
+                            wcapi.post(endpoint, entity))
+                        record.woocommerce_id = response['id']
+                    else:
+                        to_update[woo_id] = entity
+                Model.save(records)
+                t.commit()
             if latter and len(records) == len(latter):
                 raise Exception('Missing parent records: %s',
                     [x.rec_name for x in latter])
@@ -222,10 +249,8 @@ class Shop(metaclass=PoolMeta):
         for woo_id, values in to_update.items():
             woo_values = self.woocommerce_response(
                 wcapi.get('%s/%s' % (endpoint, woo_id)))
-            to_update = {}
-            for key, value in values.items():
-                if woo_values.get(key, '') != values.get(key):
-                    to_update[key] = value
+            to_update = self.woocommerce_compare_values(
+                Model, woo_values, values)
             if to_update:
                 self.woocommerce_response(
                     wcapi.post('%s/%d' % (endpoint, woo_id), to_update))
