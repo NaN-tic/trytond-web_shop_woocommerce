@@ -243,9 +243,22 @@ class Shop(metaclass=PoolMeta):
             if latter and len(records) == len(latter):
                 raise Exception('Missing parent records: %s',
                     [x.rec_name for x in latter])
+            logger.info("Created new records %d/%d", len(records), len(latter))
             records = latter
             latter = []
 
+        logger.info("Getting existing records info")
+        woo_values = {}
+        for sub_ids in grouped_slice(to_update.keys(), 100):
+            params = {
+                'include': ','.join(map(str, sub_ids)),
+                }
+            response = self.woocommerce_response(
+                wcapi.get(endpoint, params=params))
+            for woo_record in response:
+                woo_values[woo_record['id']] = woo_record
+
+        logger.info("Comparing and updating values")
         for woo_id, values in to_update.items():
             woo_values = self.woocommerce_response(
                 wcapi.get('%s/%s' % (endpoint, woo_id)))
@@ -268,12 +281,12 @@ class Shop(metaclass=PoolMeta):
         cls.lock(shops)
         for shop in shops:
             with Transaction().set_context(**shop.get_context()):
-                logger.info("Syncronizing categories for shop", shop.rec_name)
+                logger.info("Syncronizing categories for %s", shop.rec_name)
                 shop.woocommerce_sync_records(
                     Category,
                     shop.get_categories(),
                     'products/categories')
-                logger.info("Syncronizing products for shop", shop.rec_name)
+                logger.info("Syncronizing products for %s", shop.rec_name)
                 products, _, _ = shop.get_products()
                 shop.woocommerce_sync_records(
                     Product,
@@ -281,9 +294,9 @@ class Shop(metaclass=PoolMeta):
                     'products')
 
                 # TODO: Manage removed
-                shop.products_removed = []
-                shop.categories_removed = []
-                logger.info("Finised syncronization for shop", shop.rec_name)
+                # shop.products_removed = []
+                # shop.categories_removed = []
+                logger.info("Finised syncronization for %s", shop.rec_name)
 
         cls.save(shops)
 
