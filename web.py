@@ -6,13 +6,15 @@ import logging
 from woocommerce import API
 
 from trytond.exceptions import UserError
-from trytond.i18n import lazy_gettext
+from trytond.i18n import gettext, lazy_gettext
 from trytond.model import Model, ModelSQL, Unique, fields
 from trytond.pyson import Eval
 from trytond.pool import PoolMeta, Pool
 from trytond.tools import grouped_slice
 from trytond.transaction import Transaction
 from trytond.modules.product import round_price
+
+from .exceptions import WooCommerceError, MissingParentsError
 
 logger = logging.getLogger(__name__)
 
@@ -172,7 +174,9 @@ class Shop(metaclass=PoolMeta):
     def woocommerce_response(cls, request):
         response = request.json()
         if 'message' in response:
-            raise Exception(response['message'])
+            raise WooCommerceError(
+                gettext('web_shop_woocommerce.msg_sincronization_error',
+                    response=response['message']))
         return response
 
     def woocommerce_tryton_record(self, model, woocommerce_id):
@@ -225,24 +229,24 @@ class Shop(metaclass=PoolMeta):
         latter = []
 
         while records:
-            with Transaction().new_transaction() as t:
-                for record in records:
-                    entity = record.get_woocommerce_entity()
-                    if entity is None:
-                        latter.append(record)
-                        continue
-                    woo_id = record.woocommerce_id
-                    if not woo_id:
-                        response = self.woocommerce_response(
-                            wcapi.post(endpoint, entity))
-                        record.woocommerce_id = response['id']
-                    else:
-                        to_update[woo_id] = entity
-                Model.save(records)
-                t.commit()
+            for record in records:
+                entity = record.get_woocommerce_entity()
+                if entity is None:
+                    latter.append(record)
+                    continue
+                woo_id = record.woocommerce_id
+                if not woo_id:
+                    response = self.woocommerce_response(
+                        wcapi.post(endpoint, entity))
+                    record.woocommerce_id = response['id']
+                else:
+                    to_update[woo_id] = entity
+            Model.save(records)
+            Transaction().commit()
             if latter and len(records) == len(latter):
-                raise Exception('Missing parent records: %s',
-                    [x.rec_name for x in latter])
+                raise MissingParentsError(
+                    gettext('web_shop_woocommerce.msg_missing_parents_error',
+                        records=','.join([x.rec_name for x in latter])))
             logger.info("Created new records %d/%d", len(records), len(latter))
             records = latter
             latter = []

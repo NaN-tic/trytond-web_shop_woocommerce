@@ -9,5 +9,11 @@ this repository contains the full copyright notices and license terms. -->
         <record model="ir.message" id="msg_woocommerce_id">
             <field name="text">WooCoomerce ID</field>
         </record>
+        <record model="ir.message" id="msg_missing_parents_error">
+            <field name="text">In order to sincronize "%(records)s" you must also sincronize it's parent records.</field>
+        </record>
+        <record model="ir.message" id="msg_sincronization_error">
+            <field name="text">Error while sincronizing woocommerce records: "%(response)s".</field>
+        </record>
     </data>
 </tryton>

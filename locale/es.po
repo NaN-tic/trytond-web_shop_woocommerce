@@ -34,6 +34,18 @@ msgctxt "model:ir.message,text:msg_id_record_unique"
 msgid "The WooCommerce ID must be unique for each record and shop."
 msgstr "El ID de WooCommerce debe ser único por registro y tienda."
 
+msgctxt "model:ir.message,text:msg_missing_parents_error"
+msgid ""
+"In order to sincronize \"%(records)s\" you must also sincronize it's parent "
+"records."
+msgstr ""
+"Para sincronizar los registros \"%(records)s\" debeis sincronizar también "
+"sus registros padre."
+
+msgctxt "model:ir.message,text:msg_sincronization_error"
+msgid "Error while sincronizing woocommerce records: \"%(response)s\"."
+msgstr "Error al sincronizar los registros de woocommernce: %(response)s\"."
+
 msgctxt "model:ir.message,text:msg_woocommerce_id"
 msgid "WooCoomerce ID"
 msgstr "ID WooCommerce"
