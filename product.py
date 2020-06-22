@@ -45,9 +45,10 @@ class Product(ShopWooCommerceIdMixin, metaclass=PoolMeta):
             'description': description,
             'short_description': short_description,
             'status': 'publish',
-            'manage_stock': 'true',
-            'stock_quantity': 12,
         }
+        if self.type != 'service':
+            values['manage_stock'] = 'true'
+            values['stock_quantity'] = self.forecast_quantity
         if self.code:
             values['sku'] = self.code
         categories = []
