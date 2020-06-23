@@ -2,6 +2,10 @@
 msgid ""
 msgstr "Content-Type: text/plain; charset=utf-8\n"
 
+msgctxt "field:product.category,woocommerce_tax_class:"
+msgid "WooCommerce Tax Class"
+msgstr "Classe Impuesto WooCommerce"
+
 msgctxt "field:web.shop,price_list:"
 msgid "Price List"
 msgstr "Tarifa"

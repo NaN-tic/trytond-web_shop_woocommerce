@@ -1,6 +1,8 @@
 # The COPYRIGHT file at the top level of this repository contains the full
 # copyright notices and license terms.
+from trytond.model import fields
 from trytond.pool import PoolMeta
+from trytond.pyson import Eval
 from trytond.tools import slugify
 
 from .web import ShopWooCommerceIdMixin
@@ -8,6 +10,12 @@ from .web import ShopWooCommerceIdMixin
 
 class Category(ShopWooCommerceIdMixin, metaclass=PoolMeta):
     __name__ = 'product.category'
+
+    woocommerce_tax_class = fields.Char("WooCommerce Tax Class",
+        states={
+            'invisible': ~Eval('accounting', False),
+            },
+        depends=['accounting'])
 
     def get_woocommerce_entity(self):
         values = {
@@ -25,6 +33,16 @@ class Category(ShopWooCommerceIdMixin, metaclass=PoolMeta):
 
 class Product(ShopWooCommerceIdMixin, metaclass=PoolMeta):
     __name__ = 'product.product'
+
+    @property
+    def woocommerce_tax_class(self):
+        if self.account_category:
+            parent = self.account_category
+            while parent:
+                if parent.woocommerce_tax_class:
+                    return parent.woocommerce_tax_class
+                parent = parent.parent
+            return ''
 
     def get_woocommerce_entity(self):
         short_description = description = (self.description or '')
@@ -56,4 +74,7 @@ class Product(ShopWooCommerceIdMixin, metaclass=PoolMeta):
             if category.woocommerce_id:
                 categories.append({'id': category.woocommerce_id})
         values['categories'] = categories
+        tax_class = self.woocommerce_tax_class
+        if tax_class is not None:
+            values['tax_class'] = tax_class
         return values
