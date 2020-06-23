@@ -253,9 +253,10 @@ class Shop(metaclass=PoolMeta):
 
         logger.info("Getting existing records info")
         woo_values = {}
-        for sub_ids in grouped_slice(to_update.keys(), 100):
+        for sub_ids in grouped_slice(list(to_update.keys()), 100):
             params = {
                 'include': ','.join(map(str, sub_ids)),
+                'per_page': 100,
                 }
             response = self.woocommerce_response(
                 wcapi.get(endpoint, params=params))
@@ -264,10 +265,8 @@ class Shop(metaclass=PoolMeta):
 
         logger.info("Comparing and updating values")
         for woo_id, values in to_update.items():
-            woo_values = self.woocommerce_response(
-                wcapi.get('%s/%s' % (endpoint, woo_id)))
             to_update = self.woocommerce_compare_values(
-                Model, woo_values, values)
+                Model, woo_values.get(woo_id), values)
             if to_update:
                 self.woocommerce_response(
                     wcapi.post('%s/%d' % (endpoint, woo_id), to_update))
