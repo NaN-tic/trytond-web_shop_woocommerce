@@ -15,10 +15,17 @@ class Party(ShopWooCommerceIdMixin, metaclass=PoolMeta):
         Mechanism = pool.get('party.contact_mechanism')
         party = cls()
         party.name = values['billing'].get('company')
-        party.addresses = [
-            Address.create_from_woocommerce(shop, values['billing']),
-            # XXX: Shipment address
-            ]
+        invoice_address = Address.create_from_woocommerce(
+            shop, values['billing'])
+        invoice_address.invoice = True
+        party.addresses = [invoice_address]
+        if not invoice_address.woocommerce_equal(shop, values['shipping']):
+            shipment_address = Address.create_from_woocommerce(
+                shop, values['shipping'])
+            shipment_address.delivery = True
+            party.addresses.append(shipment_address)
+        else:
+            invoice_address.delivery = True
         if not party.name:
             party.name = party.addresses[0].party_name
         party.woocommerce_id = values['customer_id']
@@ -44,6 +51,12 @@ class Party(ShopWooCommerceIdMixin, metaclass=PoolMeta):
 
 class Address(metaclass=PoolMeta):
     __name__ = 'party.address'
+
+    def woocommerce_equal(self, shop, values):
+        new_address = self.create_from_woocommerce(shop, values)
+        return (new_address.street == self.street
+            and new_address.city == self.city
+            and new_address.zip == self.zip)
 
     @classmethod
     def create_from_woocommerce(cls, shop, values):

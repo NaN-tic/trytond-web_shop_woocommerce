@@ -342,6 +342,7 @@ class Shop(metaclass=PoolMeta):
     def woocommerce_sale(self, order):
         pool = Pool()
         Sale = pool.get('sale.sale')
+        Address = pool.get('party.address')
         Currency = pool.get('currency.currency')
 
         sale = Sale()
@@ -360,8 +361,33 @@ class Shop(metaclass=PoolMeta):
             raise UserError('missing currency')
         sale.currency, = currencies
         sale.party = self.woocommerce_customer(order)
-        # XXX: Addresses
         sale.on_change_party()
+        if not sale.invoice_address.woocommerce_equal(
+                self, order['billing']):
+            for address in sale.party.addresses:
+                if address.woocommerce_equal(self, order['billing']):
+                    sale.invoice_address = address
+                    break
+            else:
+                invoice_address = Address.create_from_woocommerce(
+                    self, order['billing'])
+                invoice_address.party = sale.party
+                invoice_address.save()
+                sale.invoice_address = invoice_address
+        if not sale.shipment_address.woocommerce_equal(
+                self, order['shipping']):
+            for address in sale.party.addresses:
+                if address.woocommerce_equal(self, order['shipping']):
+                    sale.shipment_address = address
+                    break
+            else:
+                shipment_address = Address.create_from_woocommerce(
+                    self, order['shipping'])
+                shipment_address.party = sale.party
+                shipment_address.save()
+                sale.shipment_address = shipment_address
+        sale.comment = order.get('customer_note')
+
         lines = []
         for item in order['line_items']:
             line = self.woocommerce_sale_line(order, item, sale)
