@@ -314,7 +314,6 @@ class Shop(metaclass=PoolMeta):
         cls.save(shops)
 
     def woocommerce_orders_params(self, page):
-        # XXX: Save last sync date and use that for filtering?
         return {
             'status': 'on-hold',
             'page': page,
@@ -369,6 +368,7 @@ class Shop(metaclass=PoolMeta):
             if line:
                 lines.append(line)
         sale.lines = lines
+        # TODO: Add shipping
         return sale
 
     def woocommerce_sale_line(self, order, item, sale):
@@ -396,8 +396,8 @@ class Shop(metaclass=PoolMeta):
                     ('type', '=', 'woocommerce'),
                     ])
         cls.lock(shops)
-        sales = []
         for shop in shops:
+            sales = []
             with Transaction().set_context(**shop.get_context()):
                 wcapi = shop.get_woocommerce_api()
                 page = 1
@@ -415,6 +415,9 @@ class Shop(metaclass=PoolMeta):
                         wcapi.get(
                             'orders',
                             params=shop.woocommerce_orders_params(page)))
-                # Store last updated date
-        Sale.save(sales)
-        cls.save(shops)
+                Sale.save(sales)
+                for sale in sales:
+                    shop.woocommerce_response(
+                        wcapi.post(
+                            'orders/%s' % sale.web_id,
+                            data={'status': 'processing'}))
