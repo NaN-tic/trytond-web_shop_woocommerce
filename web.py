@@ -62,10 +62,10 @@ class ShopWooCommerceIdMixin:
         WoocommerceID = pool.get('web.shop.woocommerce_id')
         result = {}.fromkeys(r.id for r in records)
         shop = Transaction().context.get('woocommerce_shop', -1)
-        for sub_record in grouped_slice(records):
+        for sub_records in grouped_slice(records):
             for woo_id in WoocommerceID.search([
                         ('shop', '=', shop),
-                        ('record', 'in', map(str, records)),
+                        ('record', 'in', map(str, sub_records)),
                         ]):
                 result[woo_id.record.id] = woo_id.woocommerce_id
         return result
@@ -78,15 +78,16 @@ class ShopWooCommerceIdMixin:
         shop = Transaction().context.get('woocommerce_shop', -1)
         if shop < 0:
             return
-        for sub_record in grouped_slice(records):
+        for sub_records in grouped_slice(records):
+            sub_records = list(sub_records)
             woo_ids = WooCommerceId.search([
                         ('shop', '=', shop),
-                        ('record', '=', map(str, records)),
+                        ('record', '=', map(str, sub_records)),
                         ])
             if not woo_ids:
                 woo_ids = [
                     WooCommerceId(record=r, shop=shop, woocommerce_id=value)
-                    for r in records]
+                    for r in sub_records]
                 WooCommerceId.save(woo_ids)
             else:
                 WooCommerceId.write(woo_ids, {'woocommerce_id': value})
