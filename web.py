@@ -173,7 +173,12 @@ class Shop(metaclass=PoolMeta):
 
     @classmethod
     def woocommerce_response(cls, request):
-        response = request.json()
+        try:
+            response = request.json()
+        except Exception:
+            raise WooCommerceError(
+                gettext('web_shop_woocommerce.msg_sincronization_error',
+                    response=request.text))
         if 'message' in response:
             raise WooCommerceError(
                 gettext('web_shop_woocommerce.msg_sincronization_error',
