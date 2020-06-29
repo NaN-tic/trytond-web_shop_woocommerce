@@ -274,8 +274,12 @@ class Shop(metaclass=PoolMeta):
             to_update = self.woocommerce_compare_values(
                 Model, woo_values.get(woo_id), values)
             if to_update:
-                self.woocommerce_response(
-                    wcapi.post('%s/%d' % (endpoint, woo_id), to_update))
+                try:
+                    self.woocommerce_response(
+                        wcapi.post('%s/%d' % (endpoint, woo_id), to_update))
+                except WooCommerceError:
+                    logger.exception(
+                        "Error updating record %d", woo_id)
 
     @classmethod
     def woocommerce_update_products(cls, shops=None):
