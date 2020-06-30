@@ -5,6 +5,8 @@ this repository contains the full copyright notices and license terms. -->
     <xpath expr="/form/label[@name='guest_party']" position="before">
         <label name="price_list"/>
         <field name="price_list"/>
+        <label name="shipping_product"/>
+        <field name="shipping_product"/>
     </xpath>
     <xpath expr="//notebook/page[@id='products']" position="after">
         <page string="WooCommerce" id="woocommerce" col="2">

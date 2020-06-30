@@ -14,6 +14,7 @@ from trytond.tools import grouped_slice
 from trytond.transaction import Transaction
 from trytond.modules.product import round_price
 
+from trytond.model.modelstorage import RequiredValidationError
 from .exceptions import WooCommerceError, MissingParentsError
 
 logger = logging.getLogger(__name__)
@@ -130,6 +131,11 @@ class Shop(metaclass=PoolMeta):
             },
         depends=['type'])
     price_list = fields.Many2One('product.price_list', "Price List")
+    shipping_product = fields.Many2One('product.product', "Shipping Product",
+        domain=[
+            ('salable', '=', True),
+            ('type', '=', 'service'),
+            ])
 
     @classmethod
     def __setup__(cls):
@@ -393,8 +399,12 @@ class Shop(metaclass=PoolMeta):
             line = self.woocommerce_sale_line(order, item, sale)
             if line:
                 lines.append(line)
+        if order.get('shipping_lines'):
+            for item in order['shipping_lines']:
+                line = self.woocommerce_shipping_line(order, item, sale)
+                if line:
+                    lines.append(line)
         sale.lines = lines
-        # TODO: Add shipping
         return sale
 
     def woocommerce_sale_line(self, order, item, sale):
@@ -410,6 +420,26 @@ class Shop(metaclass=PoolMeta):
         line.quantity = item['quantity']
         line.on_change_product()
         line.unit_price = round_price(Decimal(str(item['price'])))
+        return line
+
+    def woocommerce_shipping_line(self, order, item, sale):
+        pool = Pool()
+        Line = pool.get('sale.line')
+
+        if not self.shipping_product:
+            raise RequiredValidationError(
+                gettext('web_shop_woocommerce'
+                    '.msg_missing_shipping_product',
+                    shop=self.rec_name))
+
+        line = Line()
+        line.type = 'line'
+        line.sale = sale
+        line.product = self.shipping_product
+        line.description = item['method_title']
+        line.quantity = 1.0
+        line.on_change_product()
+        line.unit_price = round_price(Decimal(str(item['total'])))
         return line
 
     @classmethod
