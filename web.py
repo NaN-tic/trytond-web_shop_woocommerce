@@ -312,8 +312,15 @@ class Shop(metaclass=PoolMeta):
                     products,
                     'products')
 
-                # TODO: Manage removed
-                # shop.products_removed = []
+                logger.info("Removing products for %s", shop.rec_name)
+                wcapi = shop.get_woocommerce_api()
+                # Rebrowse to get proper context
+                for removed in Product.browse(shop.products_removed):
+                    shop.woocommerce_response(
+                        wcapi.post('products/%d' % (removed.woocommerce_id),
+                            removed.woocommerce_disable_data(shop)))
+                shop.products_removed = []
+                # TODO: Manage category removal
                 # shop.categories_removed = []
                 logger.info("Finised syncronization for %s", shop.rec_name)
 

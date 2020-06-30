@@ -44,6 +44,12 @@ class Product(ShopWooCommerceIdMixin, metaclass=PoolMeta):
                 parent = parent.parent
             return ''
 
+    def woocommerce_disable_data(self, shop):
+        return {
+            'status': 'private',
+            'catalog_visibility': 'hidden',
+            }
+
     def get_woocommerce_entity(self):
         short_description = description = (self.description or '')
         lines = description.splitlines()
