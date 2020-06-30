@@ -15,6 +15,7 @@ def register():
         ir.Cron,
         web.ShopWooCommerceId,
         web.Shop,
+        web.Sale,
         party.Party,
         party.Address,
         product.Category,
