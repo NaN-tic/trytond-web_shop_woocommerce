@@ -1,6 +1,7 @@
 # The COPYRIGHT file at the top level of this repository contains the full
 # copyright notices and license terms.
 from trytond.pool import Pool, PoolMeta
+from trytond.modules.party.exceptions import InvalidPhoneNumber
 
 from .web import ShopWooCommerceIdMixin
 
@@ -43,6 +44,11 @@ class Party(ShopWooCommerceIdMixin, metaclass=PoolMeta):
             mechanism.type = 'phone'
             mechanism.value = mechanism.format_value(
                 value=values['billing']['phone'], type_='phone')
+            try:
+                mechanism.party.rec_name = party.name
+                mechanism.check_valid_phonenumber()
+            except InvalidPhoneNumber:
+                mechanism.type = 'other'
             mechanisms.append(mechanism)
         party.contact_mechanisms = mechanisms
         party.save()
