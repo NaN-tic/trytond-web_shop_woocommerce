@@ -211,6 +211,8 @@ class Shop(metaclass=PoolMeta):
 
     def woocommerce_compare_values(self, Model, woo_values, values):
         to_update = {}
+        if not woo_values:
+            return to_update
         for key, value in values.items():
             # Do not compare empty categories
             if value == []:
