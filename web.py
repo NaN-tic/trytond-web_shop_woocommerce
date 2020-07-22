@@ -318,6 +318,8 @@ class Shop(metaclass=PoolMeta):
                 wcapi = shop.get_woocommerce_api()
                 # Rebrowse to get proper context
                 for removed in Product.browse(shop.products_removed):
+                    if not removed.woocommerce_id:
+                        continue
                     shop.woocommerce_response(
                         wcapi.post('products/%d' % (removed.woocommerce_id),
                             removed.woocommerce_disable_data(shop)))
