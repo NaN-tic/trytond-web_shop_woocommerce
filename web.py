@@ -250,9 +250,14 @@ class Shop(metaclass=PoolMeta):
                     continue
                 woo_id = record.woocommerce_id
                 if not woo_id:
-                    response = self.woocommerce_response(
-                        wcapi.post(endpoint, entity))
-                    record.woocommerce_id = response['id']
+                    try:
+                        response = self.woocommerce_response(
+                            wcapi.post(endpoint, entity))
+                        record.woocommerce_id = response['id']
+                    except WooCommerceError:
+                        logger.exception(
+                            "Error updating record %d", record.id)
+                        continue
                 else:
                     to_update[woo_id] = entity
             Model.save(records)
