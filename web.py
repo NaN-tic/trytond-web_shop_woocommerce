@@ -433,6 +433,8 @@ class Shop(metaclass=PoolMeta):
         line.sale = sale
         line.product = self.woocommerce_tryton_record(
             Product, item['product_id'])
+        if not line.product:
+            line.description = item['name']
         line.quantity = item['quantity']
         line.on_change_product()
         line.unit_price = round_price(Decimal(str(item['price'])))
