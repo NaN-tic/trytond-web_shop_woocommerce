@@ -490,6 +490,8 @@ class Shop(metaclass=PoolMeta):
                             'orders',
                             params=shop.woocommerce_orders_params(page)))
                 Sale.save(sales)
+                Sale.quote(sales)
+                Sale.confirm(sales)
                 shop.update_woocommerce_status(sales, 'processing')
 
     def update_woocommerce_status(self, sales, status):
