@@ -16,17 +16,19 @@ class Party(ShopWooCommerceIdMixin, metaclass=PoolMeta):
         Mechanism = pool.get('party.contact_mechanism')
         party = cls()
         party.name = values['billing'].get('company')
+        addresses = []
         invoice_address = Address.create_from_woocommerce(
             shop, values['billing'])
         invoice_address.invoice = True
-        party.addresses = [invoice_address]
+        addresses.append(invoice_address)
         if not invoice_address.woocommerce_equal(shop, values['shipping']):
             shipment_address = Address.create_from_woocommerce(
                 shop, values['shipping'])
             shipment_address.delivery = True
-            party.addresses.append(shipment_address)
+            addresses.append(shipment_address)
         else:
             invoice_address.delivery = True
+        party.addresses = list(getattr(party, 'addresses', [])) + addresses
         if not party.name:
             party.name = party.addresses[0].party_name
         party.woocommerce_id = values['customer_id']
