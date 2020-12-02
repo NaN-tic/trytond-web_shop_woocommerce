@@ -41,11 +41,7 @@ name = 'kopen_web_shop_woocommerce'
 
 requires = ['WooCommerce']
 for dep in info.get('depends', []):
-    if dep == 'web_shop':
-        requires.append('trytond_%(dep)s @ https://gitlab.com/kopen/'
-            '%(dep)s/-/archive/master/%(dep)s-master.zip'
-            % {'dep': dep})
-    elif not re.match(r'(ir|res)(\W|$)', dep):
+    if not re.match(r'(ir|res)(\W|$)', dep):
         prefix = MODULE2PREFIX.get(dep, 'trytond')
         requires.append(get_require_version('%s_%s' % (prefix, dep)))
 requires.append(get_require_version('trytond'))
@@ -104,7 +100,6 @@ setup(name=name,
         'Natural Language :: Turkish',
         'Operating System :: OS Independent',
         'Programming Language :: Python :: 3',
-        'Programming Language :: Python :: 3.5',
         'Programming Language :: Python :: 3.6',
         'Programming Language :: Python :: 3.7',
         'Programming Language :: Python :: 3.8',
@@ -113,7 +108,7 @@ setup(name=name,
         'Topic :: Office/Business',
         ],
     license='GPL-3',
-    python_requires='>=3.5',
+    python_requires='>=3.6',
     install_requires=requires,
     dependency_links=dependency_links,
     zip_safe=False,
