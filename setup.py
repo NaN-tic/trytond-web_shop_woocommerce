@@ -118,7 +118,5 @@ setup(name=name,
     [trytond.modules]
     web_shop_woocommerce = trytond.modules.web_shop_woocommerce
     """,  # noqa: E501
-    test_suite='tests',
-    test_loader='trytond.test_loader:Loader',
     tests_require=tests_require,
     )
