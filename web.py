@@ -50,6 +50,7 @@ class ShopWooCommerceId(ModelSQL):
 
 
 class ShopWooCommerceIdMixin:
+    __slots__ = ()
 
     woocommerce_id = fields.Function(
         fields.Integer(

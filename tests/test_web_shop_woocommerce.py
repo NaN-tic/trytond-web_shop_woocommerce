@@ -1,11 +1,9 @@
 # The COPYRIGHT file at the top level of this repository contains the full
 # copyright notices and license terms.
-import unittest
 from contextlib import contextmanager
 
 from trytond.pool import Pool
 from trytond.tests.test_tryton import ModuleTestCase, with_transaction
-from trytond.tests.test_tryton import suite as test_suite
 from trytond.transaction import Transaction
 from trytond.modules.company.tests import create_company
 
@@ -60,9 +58,4 @@ class WebShopWoocommerceTestCase(ModuleTestCase):
         Category.delete([category])
         self.assertListEqual(WooCommerceID.search([]), [])
 
-
-def suite():
-    suite = test_suite()
-    suite.addTests(unittest.TestLoader().loadTestsFromTestCase(
-            WebShopWoocommerceTestCase))
-    return suite
+del ModuleTestCase
