@@ -48,7 +48,7 @@ class Party(ShopWooCommerceIdMixin, metaclass=PoolMeta):
                 value=values['billing']['phone'], type_='phone')
             try:
                 mechanism.party.rec_name = party.name
-                mechanism.check_valid_phonenumber()
+                Mechanism.check_valid_phonenumber([mechanism])
             except InvalidPhoneNumber:
                 mechanism.type = 'other'
             mechanisms.append(mechanism)
@@ -64,7 +64,7 @@ class Address(metaclass=PoolMeta):
         new_address = self.create_from_woocommerce(shop, values)
         return (new_address.street == self.street
             and new_address.city == self.city
-            and new_address.zip == self.zip)
+            and new_address.postal_code == self.postal_code)
 
     @classmethod
     def create_from_woocommerce(cls, shop, values):
@@ -77,7 +77,7 @@ class Address(metaclass=PoolMeta):
         address.street = '\n'.join(filter(bool, [
                         values['address_1'], values['address_2']]))
         address.city = values['city']
-        address.zip = values['postcode']
+        address.postal_code = values['postcode']
         country = Country.search([
                 ('code', '=', values['country']),
                 ], limit=1)
