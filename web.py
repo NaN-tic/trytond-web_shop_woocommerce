@@ -372,6 +372,8 @@ class Shop(metaclass=PoolMeta):
         sale.company = self.company
         sale.web_shop = self
         sale.web_id = order['id']
+        sale.sale_date = dateutil.parser.isoparse(
+            order['date_created_gmt']).date()
         sale.reference = order['number']
         currencies = Currency.search([
                 ('code', '=', order['currency'])
