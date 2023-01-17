@@ -2,6 +2,7 @@
 # copyright notices and license terms.
 from decimal import Decimal
 import logging
+import dateutil
 
 from woocommerce import API
 
