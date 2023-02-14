@@ -517,6 +517,11 @@ class Sale(metaclass=PoolMeta):
     def woocommerce_completed(self):
         return self.shipment_state == 'sent'
 
+    def set_shipment_cost(self):
+        if self.web_shop and self.web_shop.type == 'woocommerce':
+            return []
+        return super().set_shipment_cost()
+
     @classmethod
     def process(cls, sales):
         to_check = []
