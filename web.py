@@ -498,7 +498,7 @@ class Shop(metaclass=PoolMeta):
                 Sale.confirm(sales)
                 shop.update_woocommerce_status(sales, 'processing')
 
-    def woocommerce_sale_id(sale):
+    def woocommerce_sale_id(self, sale):
         return sale.web_id.split('_')[1]
 
     def update_woocommerce_status(self, sales, status):
