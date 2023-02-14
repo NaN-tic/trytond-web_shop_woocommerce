@@ -498,12 +498,15 @@ class Shop(metaclass=PoolMeta):
                 Sale.confirm(sales)
                 shop.update_woocommerce_status(sales, 'processing')
 
+    def woocommerce_sale_id(sale):
+        return sale.web_id.split('_')[1]
+
     def update_woocommerce_status(self, sales, status):
         wcapi = self.get_woocommerce_api()
         for sale in sales:
             self.woocommerce_response(
                 wcapi.post(
-                    'orders/%s' % sale.web_id,
+                    'orders/%s' % self.woocommerce_sale_id(sale),
                     data={'status': status}))
 
 
