@@ -529,3 +529,13 @@ class Sale(metaclass=PoolMeta):
         for sale in to_check:
             if sale.woocommerce_completed:
                 sale.web_shop.update_woocommerce_status([sale], 'completed')
+
+
+class Shop_SaleShipmentCost(metaclass=PoolMeta):
+    __name__ = 'web.shop'
+
+    def woocommerce_shipping_line(self, order, item, sale):
+        line = super().woocommerce_shipping_line(order, item, sale)
+        # TODO compute based on carrier, not total
+        line.shipment_cost = round_price(Decimal(str(item['total'])))
+        return line
