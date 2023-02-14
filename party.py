@@ -89,4 +89,9 @@ class Address(metaclass=PoolMeta):
                     ], limit=1)
             if subdivision:
                 address.subdivision, = subdivision
+            else:
+                address.subdivision = None
+        else:
+            address.country = None
+            address.subdivision = None
         return address
