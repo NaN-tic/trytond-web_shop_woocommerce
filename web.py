@@ -388,8 +388,9 @@ class Shop(metaclass=PoolMeta):
         sale.currency, = currencies
         sale.party = self.woocommerce_customer(order)
         sale.on_change_party()
-        if not sale.invoice_address.woocommerce_equal(
-                self, order['billing']):
+        if (not sale.invoice_address
+                or not sale.invoice_address.woocommerce_equal(
+                    self, order['billing'])):
             for address in sale.party.addresses:
                 if address.woocommerce_equal(self, order['billing']):
                     sale.invoice_address = address
@@ -400,8 +401,9 @@ class Shop(metaclass=PoolMeta):
                 invoice_address.party = sale.party
                 invoice_address.save()
                 sale.invoice_address = invoice_address
-        if not sale.shipment_address.woocommerce_equal(
-                self, order['shipping']):
+        if (not sale.shipment_address
+                or not sale.shipment_address.woocommerce_equal(
+                    self, order['shipping'])):
             for address in sale.party.addresses:
                 if address.woocommerce_equal(self, order['shipping']):
                     sale.shipment_address = address
