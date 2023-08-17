@@ -2,10 +2,10 @@
 # copyright notices and license terms.
 from contextlib import contextmanager
 
-from trytond.pool import Pool
 from trytond.tests.test_tryton import ModuleTestCase, with_transaction
-from trytond.transaction import Transaction
+from trytond.pool import Pool
 from trytond.modules.company.tests import create_company
+from trytond.transaction import Transaction
 
 
 class WebShopWoocommerceTestCase(ModuleTestCase):
