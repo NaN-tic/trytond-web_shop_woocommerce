@@ -26,7 +26,7 @@ class ShopWooCommerceId(ModelSQL):
     __name__ = 'web.shop.woocommerce_id'
 
     record = fields.Reference("Record", 'get_records', required=True)
-    shop = fields.Many2One('web.shop', "Web Shop", required=True, select=True)
+    shop = fields.Many2One('web.shop', "Web Shop", required=True)
     woocommerce_id = fields.Integer("WooCommerce ID", required=True)
 
     @classmethod
