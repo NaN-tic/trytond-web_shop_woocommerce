@@ -3,20 +3,20 @@ stages:
   - build
   - deploy
 
-test:py39-sqlite:
+test:py310-sqlite:
   stage: test
-  image: python:3.9
+  image: python:3.10
   variables:
       CFLAGS: "-O0"
       DB_CACHE: "~/cache"
       TOX_TESTENV_PASSENV: "CFLAGS DB_CACHE"
   script:
     - pip install tox
-    - tox -e py39-sqlite
+    - tox -e py310-sqlite
 
-test:py39-postgresql:
+test:py310-postgresql:
   stage: test
-  image: python:3.9
+  image: python:3.10
   tags:
       - postgres
   services:
@@ -30,4 +30,4 @@ test:py39-postgresql:
       POSTGRESQL_URI: "postgresql://postgres:@postgres:5432/"
   script:
     - pip install tox
-    - tox -e py39-postgresql
+    - tox -e py310-postgresql
