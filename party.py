@@ -39,6 +39,7 @@ class Party(ShopWooCommerceIdMixin, metaclass=PoolMeta):
             mechanism.type = 'email'
             mechanism.value = mechanism.format_value(
                 value=values['billing']['email'], type_='email')
+            mechanism.invoice = True
             mechanisms.append(mechanism)
         if values['billing'].get('phone'):
             mechanism = Mechanism()
@@ -46,6 +47,7 @@ class Party(ShopWooCommerceIdMixin, metaclass=PoolMeta):
             mechanism.type = 'phone'
             mechanism.value = mechanism.format_value(
                 value=values['billing']['phone'], type_='phone')
+            mechanism.invoice = True
             try:
                 mechanism.party.rec_name = party.name
                 Mechanism.check_valid_phonenumber([mechanism])
