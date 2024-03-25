@@ -85,7 +85,7 @@ class ShopWooCommerceIdMixin:
             sub_records = list(sub_records)
             woo_ids = WooCommerceId.search([
                         ('shop', '=', shop),
-                        ('record', '=', map(str, sub_records)),
+                        ('record', 'in', map(str, sub_records)),
                         ])
             if not woo_ids:
                 woo_ids = [
