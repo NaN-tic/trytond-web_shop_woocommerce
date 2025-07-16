@@ -1,7 +1,9 @@
 # The COPYRIGHT file at the top level of this repository contains the full
 # copyright notices and license terms.
+from urllib.parse import urlparse, urlunparse
+
 from trytond.model import fields
-from trytond.pool import PoolMeta
+from trytond.pool import PoolMeta, Pool
 from trytond.pyson import Eval
 from trytond.tools import slugify
 
@@ -85,3 +87,86 @@ class Product(ShopWooCommerceIdMixin, metaclass=PoolMeta):
         if tax_class is not None:
             values['tax_class'] = tax_class
         return values
+
+
+class Image(ShopWooCommerceIdMixin, metaclass=PoolMeta):
+    __name__ = 'product.image'
+
+    @classmethod
+    def write(cls, *args):
+        actions = iter(args)
+        to_clear = []
+        for images, values in zip(actions, actions):
+            if values.keys() & {'image', 'template', 'web_shop'}:
+                to_clear.extend(images)
+
+        super().write(*args)
+
+        cls.clear_woocommerce_id(to_clear)
+
+
+class Product_Image(metaclass=PoolMeta):
+    __name__ = 'product.product'
+
+    def woocommerce_image_url_args(self):
+        return {
+            's': 1024,
+            }
+
+    @property
+    def woocommerce_extension(self):
+        return '.jpg'
+
+    @classmethod
+    def woocommerce_image_pattern(self):
+        return {
+            'web_shop': True,
+        }
+
+    @classmethod
+    def add_woocommerce_extension(cls, url, extension):
+        parsed = urlparse(url)
+        path_parts = parsed.path.split('/')
+        # Test if last path is not /
+        if path_parts[-1]:
+            path_parts[-1] += extension
+        else:
+            path_parts[-2] += extension
+        new_path = "/".join(path_parts)
+        nova_url = urlunparse(parsed._replace(path=new_path))
+        return nova_url
+
+    def get_woocommerce_entity(self):
+        values = super().get_woocommerce_entity()
+        images = []
+        pattern = self.woocommerce_image_pattern()
+        for index, image in enumerate(self.get_images(pattern)):
+            if not image.woocommerce_id:
+                url_args = self.woocommerce_image_url_args()
+                url_args.update({
+                    '_external': True,
+                    'i': index,
+                    })
+                image_url = self.get_image_url(**url_args)
+                # Woocommerce requires an extension to be set to properly
+                # import the file. Otherwise image is not correctly parsed
+                image_url = self.add_woocommerce_extension(
+                    image_url, self.woocommerce_extension)
+                images.append({'src': image_url})
+        values['images'] = images
+        return values
+
+    def store_woocommerce_values(self, response):
+        pool = Pool()
+        Image = pool.get('product.image')
+        super().store_woocommerce_values(response)
+
+        tryton_images = list(self.get_images(self.woocommerce_image_pattern()))
+        woo_images = response.get('images')
+        to_save = []
+        for image, woo_image in zip(tryton_images, woo_images):
+            if not image.woocommerce_id:
+                image.woocommerce_id = woo_image['id']
+                to_save.append(image)
+        if to_save:
+            Image.save(to_save)

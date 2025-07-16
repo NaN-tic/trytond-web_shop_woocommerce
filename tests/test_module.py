@@ -11,6 +11,7 @@ from trytond.transaction import Transaction
 class WebShopWoocommerceTestCase(ModuleTestCase):
     'Test Web Shop Woocommerce module'
     module = 'web_shop_woocommerce'
+    extras = ['product_image']
 
     @contextmanager
     def create_web_shop(self):
@@ -57,5 +58,6 @@ class WebShopWoocommerceTestCase(ModuleTestCase):
         # ID is delete when category is deleted
         Category.delete([category])
         self.assertListEqual(WooCommerceID.search([]), [])
+
 
 del ModuleTestCase

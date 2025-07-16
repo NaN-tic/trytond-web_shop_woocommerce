@@ -96,7 +96,7 @@ class ShopWooCommerceIdMixin:
                 WooCommerceId.write(woo_ids, {'woocommerce_id': value})
 
     @classmethod
-    def delete(cls, records):
+    def clear_woocommerce_id(cls, records):
         pool = Pool()
         WooCommerceId = pool.get('web.shop.woocommerce_id')
         for sub_records in grouped_slice(records):
@@ -105,7 +105,14 @@ class ShopWooCommerceIdMixin:
                     ])
             if woo_ids:
                 WooCommerceId.delete(woo_ids)
+
+    @classmethod
+    def delete(cls, records):
+        cls.clear_woocommerce_id(records)
         super().delete(records)
+
+    def store_woocommerce_values(self, response):
+        pass
 
 
 class Shop(metaclass=PoolMeta):
@@ -242,6 +249,7 @@ class Shop(metaclass=PoolMeta):
     def woocommerce_sync_records(self, Model, records, endpoint):
         wcapi = self.get_woocommerce_api()
         to_update = {}
+        woo2tryton = {}
         latter = []
 
         while records:
@@ -255,6 +263,7 @@ class Shop(metaclass=PoolMeta):
                     try:
                         response = self.woocommerce_response(
                             wcapi.post(endpoint, entity))
+                        record.store_woocommerce_values(response)
                         record.woocommerce_id = response['id']
                     except WooCommerceError:
                         logger.exception(
@@ -262,6 +271,7 @@ class Shop(metaclass=PoolMeta):
                         continue
                 else:
                     to_update[woo_id] = entity
+                    woo2tryton[woo_id] = record
             Model.save(records)
             Transaction().commit()
             if latter and len(records) == len(latter):
@@ -290,8 +300,10 @@ class Shop(metaclass=PoolMeta):
                 Model, woo_values.get(woo_id), values)
             if to_update:
                 try:
-                    self.woocommerce_response(
+                    response = self.woocommerce_response(
                         wcapi.post('%s/%d' % (endpoint, woo_id), to_update))
+                    record = woo2tryton[response['id']]
+                    record.store_woocommerce_values(response)
                 except WooCommerceError:
                     logger.exception(
                         "Error updating record %d", woo_id)

@@ -29,3 +29,8 @@ def register():
         web.Shop_SaleShipmentCost,
         depends=['sale_shipment_cost'],
         module='web_shop_woocommerce', type_='model')
+    Pool.register(
+        product.Image,
+        product.Product_Image,
+        depends=['product_image'],
+        module='web_shop_woocommerce', type_='model')
