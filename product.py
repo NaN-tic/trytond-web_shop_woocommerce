@@ -36,6 +36,11 @@ class Category(ShopWooCommerceIdMixin, metaclass=PoolMeta):
 class Product(ShopWooCommerceIdMixin, metaclass=PoolMeta):
     __name__ = 'product.product'
 
+    @classmethod
+    def __setup__(cls):
+        super().__setup__()
+        cls._woocommerce_html_fields |= {'description', 'short_description'}
+
     @property
     def woocommerce_tax_class(self):
         if self.account_category:
@@ -68,11 +73,12 @@ class Product(ShopWooCommerceIdMixin, metaclass=PoolMeta):
             'name': self.name,
             'type': 'simple',
             'regular_price': str(list_price),
-            'sale_price': str(sale_price),
             'description': description,
             'short_description': short_description,
             'status': 'publish',
         }
+        if sale_price < list_price:
+            values['sale_price'] = sale_price
         if self.type != 'service':
             values['manage_stock'] = True
             values['stock_quantity'] = self.forecast_quantity

@@ -1,7 +1,9 @@
 # The COPYRIGHT file at the top level of this repository contains the full
 # copyright notices and license terms.
-from decimal import Decimal
 import logging
+import re
+from decimal import Decimal
+
 import dateutil
 
 from woocommerce import API
@@ -52,6 +54,7 @@ class ShopWooCommerceId(ModelSQL):
 
 class ShopWooCommerceIdMixin:
     __slots__ = ()
+    _woocommerce_html_fields = set()
 
     woocommerce_id = fields.Function(
         fields.Integer(
@@ -243,6 +246,14 @@ class Shop(metaclass=PoolMeta):
                             if k in tryton_keys
                             ) for x in woo_value]
             if woo_value != value:
+                if (key in Model._woocommerce_html_fields
+                        and not re.search(r'<[^>]+>', value)):
+                    # Do not update empty html fields
+                    if not value.strip() and woo_value in {'', '</p>\n'}:
+                        continue
+                    # Do not update different html values in woo commerce
+                    if woo_value == f'<p>{value}</p>\n':
+                        continue
                 to_update[key] = value
         return to_update
 
